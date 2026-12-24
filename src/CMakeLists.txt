@@ -28,7 +28,7 @@ add_library(pocketbaselib STATIC
   ../include/pocketbase/models/basemodel.h models/basemodel.cpp
   ../include/pocketbase/models/listresult.h models/listresult.cpp
   ../include/pocketbase/models/recordmodel.h ../include/pocketbase/models/collectionmodel.h
-  ../include/pocketbase/models/AdminModel.h ../include/pocketbase/models/logsmodel.h
+  ../include/pocketbase/models/adminmodel.h ../include/pocketbase/models/logsmodel.h
 )
 
 target_link_libraries(pocketbaselib Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network)

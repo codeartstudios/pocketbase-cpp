@@ -9,6 +9,8 @@
 #include <pocketbase/services/logservice.h>
 #include <pocketbase/services/realtimeservice.h>
 #include <pocketbase/services/fileservice.h>
+#include <qjsonobject.h>
+#include <qlogging.h>
 
 namespace pb {
 PocketBase::PocketBase(const QString& baseUrl, const QString& lang, int timeout, QObject* parent)
@@ -103,14 +105,12 @@ QJsonObject PocketBase::send(const QString& path, const QJsonObject params) {
              << params.value("method").toString()
              << ") request to '" << request.url().toString() << "'";
 
-    // If no auth disabled by user
-    if( params.contains("headers") &&
-        params.value("headers").toObject().contains("auth") &&
-        !params.value("headers").toObject().value("auth").toBool()) {}
+    const QJsonObject headers = params.value("headers").toObject();
+    const bool explicitlySkipAuth = headers.contains("skipAuth") && headers.value("skipAuth").toBool();
+    const QString token = m_authStore ? m_authStore->token() : QString();
 
-    // Explicitly pass the auth header unless specified to be ignored
-    else {
-        request.setRawHeader("Authorization", "Bearer " + m_authStore->token().toUtf8());
+    if (!explicitlySkipAuth && !token.isEmpty()){
+      request.setRawHeader("Authorization", "Bearer " + token.toUtf8());
     }
 
     auto bodyJson = params.value("body").toObject(QJsonObject());
